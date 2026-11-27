@@ -1,0 +1,6 @@
+[component]
+name = "SigmaOS-firefox"
+description = "Firefox profile and extension manager in Rust"
+category = "browser"
+license = "GPL-3.0-or-later"
+language = "rust"
