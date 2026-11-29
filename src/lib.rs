@@ -136,6 +136,18 @@ impl FirefoxProfileManager {
             .ok_or_else(|| FirefoxError::ProfileNotFound(name.to_string()))
     }
 
+    /// All profiles in name order.
+    pub fn profiles(&self) -> impl Iterator<Item = &FirefoxProfile> {
+        self.profiles.values()
+    }
+
+    /// Mutable access to a profile by name.
+    pub fn get_profile_mut(&mut self, name: &str) -> Result<&mut FirefoxProfile, FirefoxError> {
+        self.profiles
+            .get_mut(name)
+            .ok_or_else(|| FirefoxError::ProfileNotFound(name.to_string()))
+    }
+
     /// Generates `profiles.ini` contents for all registered profiles.
     pub fn render_profiles_ini(&self) -> String {
         let mut out = String::from("[General]\nStartWithLastProfile=1\nVersion=2\n\n");
