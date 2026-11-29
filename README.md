@@ -11,9 +11,15 @@ Firefox profile and extension manager in Rust for SigmaOS.
 
 ## Usage
 
-```bash
-cargo run -- profiles-ini
-cargo test
+```sh
+usage: sigmaos-firefox <command> [args]
+commands:
+  list                              list profiles
+  add <name> <path> [default]       add a profile
+  pref <profile> <key> <value>      set a preference (true/false/int/string)
+  prefs <profile>                   render user.js for a profile
+  ini                               render profiles.ini
+  args <profile> [--no-remote]      build launch arguments
 ```
 
 ## License
