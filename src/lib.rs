@@ -53,8 +53,10 @@ pub struct ExtensionSpec {
 
 impl ExtensionSpec {
     pub fn validate(&self) -> Result<(), FirefoxError> {
-        let valid_email_style = self.id.contains('@') && !self.id.starts_with('@') && !self.id.ends_with('@');
-        let valid_uuid_style = self.id.starts_with('{') && self.id.ends_with('}') && self.id.len() > 2;
+        let valid_email_style =
+            self.id.contains('@') && !self.id.starts_with('@') && !self.id.ends_with('@');
+        let valid_uuid_style =
+            self.id.starts_with('{') && self.id.ends_with('}') && self.id.len() > 2;
         if !(valid_email_style || valid_uuid_style) {
             return Err(FirefoxError::InvalidExtensionId(self.id.clone()));
         }
@@ -73,7 +75,11 @@ pub struct FirefoxProfile {
 }
 
 impl FirefoxProfile {
-    pub fn new(name: impl Into<String>, relative_path: impl Into<String>, is_default: bool) -> Self {
+    pub fn new(
+        name: impl Into<String>,
+        relative_path: impl Into<String>,
+        is_default: bool,
+    ) -> Self {
         Self {
             name: name.into(),
             relative_path: relative_path.into(),
@@ -83,7 +89,11 @@ impl FirefoxProfile {
         }
     }
 
-    pub fn set_pref(&mut self, key: impl Into<String>, value: PrefValue) -> Result<(), FirefoxError> {
+    pub fn set_pref(
+        &mut self,
+        key: impl Into<String>,
+        value: PrefValue,
+    ) -> Result<(), FirefoxError> {
         let key = key.into();
         if key.trim().is_empty() {
             return Err(FirefoxError::EmptyPrefKey);
@@ -165,7 +175,11 @@ impl FirefoxProfileManager {
     }
 
     /// Builds Firefox CLI arguments for launching a profile.
-    pub fn build_launch_args(&self, profile_name: &str, no_remote: bool) -> Result<Vec<String>, FirefoxError> {
+    pub fn build_launch_args(
+        &self,
+        profile_name: &str,
+        no_remote: bool,
+    ) -> Result<Vec<String>, FirefoxError> {
         let profile = self.get_profile(profile_name)?;
         let mut args = vec!["-P".to_string(), profile.name.clone()];
         if no_remote {
@@ -188,8 +202,11 @@ mod tests {
             .expect("set bool pref");
         prof.set_pref("browser.startup.page", PrefValue::Int(3))
             .expect("set int pref");
-        prof.set_pref("browser.startup.homepage", PrefValue::Str("https://sigmaos.org".into()))
-            .expect("set str pref");
+        prof.set_pref(
+            "browser.startup.homepage",
+            PrefValue::Str("https://sigmaos.org".into()),
+        )
+        .expect("set str pref");
         mgr.add_profile(prof).expect("add profile");
 
         // Act
@@ -201,7 +218,9 @@ mod tests {
         assert!(ini.contains("Default=1"));
         assert!(user_js.contains("user_pref(\"toolkit.telemetry.enabled\", false);"));
         assert!(user_js.contains("user_pref(\"browser.startup.page\", 3);"));
-        assert!(user_js.contains("user_pref(\"browser.startup.homepage\", \"https://sigmaos.org\");"));
+        assert!(
+            user_js.contains("user_pref(\"browser.startup.homepage\", \"https://sigmaos.org\");")
+        );
     }
 
     #[test]
@@ -221,7 +240,9 @@ mod tests {
         // Assert
         assert_eq!(
             result,
-            Err(FirefoxError::InvalidExtensionId("not-a-valid-id".to_string()))
+            Err(FirefoxError::InvalidExtensionId(
+                "not-a-valid-id".to_string()
+            ))
         );
     }
 
@@ -256,13 +277,17 @@ mod tests {
     fn test_duplicate_profile_rejected() {
         // Arrange
         let mut mgr = FirefoxProfileManager::new();
-        mgr.add_profile(FirefoxProfile::new("default", "Profiles/default", true)).unwrap();
+        mgr.add_profile(FirefoxProfile::new("default", "Profiles/default", true))
+            .unwrap();
 
         // Act
         let result = mgr.add_profile(FirefoxProfile::new("default", "Profiles/default2", false));
 
         // Assert
-        assert_eq!(result, Err(FirefoxError::DuplicateProfile("default".to_string())));
+        assert_eq!(
+            result,
+            Err(FirefoxError::DuplicateProfile("default".to_string()))
+        );
     }
 
     #[test]
@@ -274,7 +299,10 @@ mod tests {
         let result = mgr.get_profile("nonexistent");
 
         // Assert
-        assert_eq!(result, Err(FirefoxError::ProfileNotFound("nonexistent".to_string())));
+        assert_eq!(
+            result,
+            Err(FirefoxError::ProfileNotFound("nonexistent".to_string()))
+        );
     }
 
     #[test]
@@ -318,8 +346,10 @@ mod tests {
     fn test_profiles_iterator() {
         // Arrange
         let mut mgr = FirefoxProfileManager::new();
-        mgr.add_profile(FirefoxProfile::new("profile1", "Profiles/1", true)).unwrap();
-        mgr.add_profile(FirefoxProfile::new("profile2", "Profiles/2", false)).unwrap();
+        mgr.add_profile(FirefoxProfile::new("profile1", "Profiles/1", true))
+            .unwrap();
+        mgr.add_profile(FirefoxProfile::new("profile2", "Profiles/2", false))
+            .unwrap();
 
         // Act
         let count = mgr.profiles().count();
@@ -332,7 +362,8 @@ mod tests {
     fn test_get_profile_mut() {
         // Arrange
         let mut mgr = FirefoxProfileManager::new();
-        mgr.add_profile(FirefoxProfile::new("test", "Profiles/test", false)).unwrap();
+        mgr.add_profile(FirefoxProfile::new("test", "Profiles/test", false))
+            .unwrap();
 
         // Act
         let prof = mgr.get_profile_mut("test").unwrap();

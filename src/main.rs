@@ -13,7 +13,9 @@ fn state_path() -> PathBuf {
     let base = env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            let mut p = env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/tmp"));
+            let mut p = env::var_os("HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("/tmp"));
             p.push(".local/state");
             p
         });
@@ -72,7 +74,12 @@ fn main() {
         match args[0].as_str() {
             "list" => {
                 for p in mgr.profiles() {
-                    println!("{}{} {}", if p.is_default { "*" } else { " " }, p.name, p.relative_path);
+                    println!(
+                        "{}{} {}",
+                        if p.is_default { "*" } else { " " },
+                        p.name,
+                        p.relative_path
+                    );
                 }
             }
             "add" => {
@@ -101,7 +108,12 @@ fn main() {
                 if args.len() != 2 {
                     return Err("usage: sigmaos-firefox prefs <profile>".into());
                 }
-                print!("{}", mgr.get_profile(&args[1]).map_err(|e| e.to_string())?.render_user_js());
+                print!(
+                    "{}",
+                    mgr.get_profile(&args[1])
+                        .map_err(|e| e.to_string())?
+                        .render_user_js()
+                );
             }
             "ini" => print!("{}", mgr.render_profiles_ini()),
             "args" => {
@@ -109,7 +121,9 @@ fn main() {
                     return Err("usage: sigmaos-firefox args <profile> [--no-remote]".into());
                 }
                 let no_remote = args.iter().any(|a| a == "--no-remote");
-                let a = mgr.build_launch_args(&args[1], no_remote).map_err(|e| e.to_string())?;
+                let a = mgr
+                    .build_launch_args(&args[1], no_remote)
+                    .map_err(|e| e.to_string())?;
                 println!("{}", a.join(" "));
             }
             other => return Err(format!("unknown command: {other}")),
