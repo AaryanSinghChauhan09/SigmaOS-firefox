@@ -238,4 +238,120 @@ mod tests {
         // Assert
         assert_eq!(args, vec!["-P", "work", "-no-remote"]);
     }
+
+    #[test]
+    fn test_empty_profile_name_rejected() {
+        // Arrange
+        let mut mgr = FirefoxProfileManager::new();
+        let prof = FirefoxProfile::new("  ", "Profiles/x", false);
+
+        // Act
+        let result = mgr.add_profile(prof);
+
+        // Assert
+        assert_eq!(result, Err(FirefoxError::EmptyProfileName));
+    }
+
+    #[test]
+    fn test_duplicate_profile_rejected() {
+        // Arrange
+        let mut mgr = FirefoxProfileManager::new();
+        mgr.add_profile(FirefoxProfile::new("default", "Profiles/default", true)).unwrap();
+
+        // Act
+        let result = mgr.add_profile(FirefoxProfile::new("default", "Profiles/default2", false));
+
+        // Assert
+        assert_eq!(result, Err(FirefoxError::DuplicateProfile("default".to_string())));
+    }
+
+    #[test]
+    fn test_profile_not_found() {
+        // Arrange
+        let mgr = FirefoxProfileManager::new();
+
+        // Act
+        let result = mgr.get_profile("nonexistent");
+
+        // Assert
+        assert_eq!(result, Err(FirefoxError::ProfileNotFound("nonexistent".to_string())));
+    }
+
+    #[test]
+    fn test_empty_pref_key_rejected() {
+        // Arrange
+        let mut prof = FirefoxProfile::new("test", "Profiles/test", false);
+
+        // Act
+        let result = prof.set_pref("  ", PrefValue::Bool(true));
+
+        // Assert
+        assert_eq!(result, Err(FirefoxError::EmptyPrefKey));
+    }
+
+    #[test]
+    fn test_valid_extension_ids() {
+        // Arrange
+        let mut prof = FirefoxProfile::new("test", "Profiles/test", false);
+        let ext1 = ExtensionSpec {
+            id: "user@example.com".to_string(),
+            name: "Test1".to_string(),
+            version: "1.0.0".to_string(),
+            enabled: true,
+        };
+        let ext2 = ExtensionSpec {
+            id: "{12345678-1234-1234-1234-123456789012}".to_string(),
+            name: "Test2".to_string(),
+            version: "1.0.0".to_string(),
+            enabled: false,
+        };
+
+        // Act
+        prof.add_extension(ext1).unwrap();
+        prof.add_extension(ext2).unwrap();
+
+        // Assert
+        assert_eq!(prof.extensions.len(), 2);
+    }
+
+    #[test]
+    fn test_profiles_iterator() {
+        // Arrange
+        let mut mgr = FirefoxProfileManager::new();
+        mgr.add_profile(FirefoxProfile::new("profile1", "Profiles/1", true)).unwrap();
+        mgr.add_profile(FirefoxProfile::new("profile2", "Profiles/2", false)).unwrap();
+
+        // Act
+        let count = mgr.profiles().count();
+
+        // Assert
+        assert_eq!(count, 2);
+    }
+
+    #[test]
+    fn test_get_profile_mut() {
+        // Arrange
+        let mut mgr = FirefoxProfileManager::new();
+        mgr.add_profile(FirefoxProfile::new("test", "Profiles/test", false)).unwrap();
+
+        // Act
+        let prof = mgr.get_profile_mut("test").unwrap();
+        prof.set_pref("test.key", PrefValue::Bool(true)).unwrap();
+
+        // Assert
+        assert!(prof.user_prefs.contains_key("test.key"));
+    }
+
+    #[test]
+    fn test_pref_value_js_literal_escaping() {
+        // Arrange
+        let val = PrefValue::Str("path\"with\\quotes".to_string());
+
+        // Act
+        let literal = val.to_js_literal();
+
+        // Assert
+        assert!(literal.contains("\\\""));
+        assert!(literal.contains("\\\\"));
+    }
 }
