@@ -16,3 +16,7 @@ Firefox profile and extension manager for managing profiles.ini, user.js prefere
 
 ## Testing
 Run: cargo test
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-firefox-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
