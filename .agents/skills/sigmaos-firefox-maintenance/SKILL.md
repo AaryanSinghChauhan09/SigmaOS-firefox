@@ -1,6 +1,6 @@
 ---
 name: sigmaos-firefox-maintenance
-description: Maintain SigmaOS-firefox (system): Firefox profile and extension manager in Rust
+description: "Maintain SigmaOS-firefox (system): Firefox profile and extension manager in Rust"
 ---
 
 # SigmaOS-firefox Maintenance & Parity Skill
