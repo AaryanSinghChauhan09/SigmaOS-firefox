@@ -4,7 +4,7 @@ Firefox profile and extension manager in Rust
 
 ## Overview
 
-`SigmaOS-firefox` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-firefox` — Firefox profile and extension manager in Rust. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
